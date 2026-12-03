@@ -1,15 +1,12 @@
-# Tumbleweeds
+Tumbleweeds is the Air work in Essential Elements. Air is the element that cannot be pictured directly, so the work does not try. Its subject is wind, and wind is shown only through what it moves: tumbleweeds, wires, sand and cloud. The scene is a desolate stretch of desert road, and the tumbleweeds are its main characters.
 
-An empty desert road, a wind that never stops changing its mind, and a scatter of dead brush that has nowhere to be.
+The tumbleweed of the American West is a newcomer. Russian thistle (Salsola tragus) is native to the dry lands of Eurasia and first appeared in North America in the 1870s, in South Dakota, its seeds hidden in imported flaxseed. It spread across the newly ploughed plains with remarkable speed. When the plant matures in autumn it breaks cleanly from its root, and the wind rolls it away, scattering seed as it goes. An invader became an emblem of the open West.
 
-The ground itself isn't a flat plane — it's built from layered noise, so the sand carries real bedforms: broad dune-scale swells and finer wind ripples that warp and stretch as they cross the shoulder of the road, exactly the way sand actually organizes itself under a prevailing wind. Each tumbleweed is a loose fractal tangle of twigs rather than a sculpted ball, casting a soft, porous shadow that reads as brush and not as a solid object.
+In the work, each tumbleweed is a three-dimensional branching fractal: stems divide and divide again into a tangled sphere. Sizes range roughly tenfold, and the wind treats them differently, so the small ones skitter ahead while the large ones lumber and bounce. The wind itself is a field of gusts and cross-currents that builds, peaks and lulls. Everything in the scene answers to it. Sand lifts only above a threshold of wind speed, streaming across the road in thin, snaking ribbons while single grains hop along the surface. Dust banks roll through, low clouds drift from right to left, and over time the desert spills onto the road in long, uneven drifts.
 
-Nothing here follows a script. A wind system with its own speed, target, and sway drives real physics on every weed — gravity, bounce, drag — so each one tumbles, catches, stalls, and gets thrown forward again at its own moment, kicking up dust as it goes. Watch long enough and the wind itself visibly shifts its mood: calm stretches, sudden gusts, brief cross-currents that scatter the weeds sideways off the road's line.
+The telephone line is the work’s second clock. Its weathered poles carry two wires, one on a porcelain spool and one on a glass beehive insulator on an iron hook, the kind of hardware that strung telegraph and telephone lines across the country from the nineteenth century on and has since largely disappeared from roadsides. Each wire hangs in its own sag and swings like a slow pendulum in the gusts, a quieter measure of the same wind.
 
-It's less a scene than a small weather system: give it wind and gravity and let the road do the rest. A print/capture tool is built in for saving a still frame at a chosen resolution, in case one particular moment of drift is worth keeping.
+The desert, the tumbleweeds and the wind all grow from a numerical seed, so a given seed always returns the same place, yet the weather over it never repeats. In gallery mode the wind blows on its own indefinitely. In interactive mode a visitor can strengthen or calm it, send a gust down the road, and look around.
 
-Built with Three.js, running entirely in the browser — no build step, no external dependencies beyond the bundled `three.min.js` and `OrbitControls.js`.
+Sources: Tumbleweeds: the fastest plant invasion in the USA’s history, Natural History Museum (native range, 1870s South Dakota arrival in flaxseed, breaking from the root) · Salsola tragus, Introduced Species Summary Project, Columbia University (seed dispersal by tumbling) · Collecting insulators, National Insulator Association (glass pin-type insulators for telegraph and telephone lines) · History and Development of Insulators, M. I. Pope (roadside pole lines largely replaced by underground cable)
 
-## Viewing
-
-Open `index.html` directly, or visit the GitHub Pages URL once published. Drag to orbit, scroll to zoom, Space or P to pause, Ctrl+I for info, Ctrl+P to print/save a frame.
