@@ -1,1015 +1,689 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tumbleweeds</title>
-    <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            background: linear-gradient(to bottom, #3fa0ff 0%, #87CEFA 40%, #e0a96d 75%); 
-            font-family: monospace;
-        }
-        canvas {
-            display: block;
-        }
-
-        /* Tiny hint overlay */
-        #hint {
-            position: absolute;
-            bottom: 10px;
-            right: 15px;
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 0.8rem;
-            pointer-events: none;
-            z-index: 5;
-        }
-
-        /* --- Info Modal Styles --- */
-        #info-modal {
-            display: none;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(10, 12, 20, 0.90);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-            color: #fff;
-            z-index: 1000;
-            width: 300px;
-            backdrop-filter: blur(8px);
-            text-align: center;
-        }
-
-        #info-modal h2 {
-            margin-top: 0;
-            font-size: 1.3rem;
-            border-bottom: 1px solid #444;
-            padding-bottom: 12px;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #e0a96d;
-        }
-
-        #info-modal p {
-            margin-bottom: 12px;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            color: #ddd;
-        }
-
-        #info-modal .copyright {
-            font-size: 0.8rem;
-            color: #888;
-            margin-top: 20px;
-            margin-bottom: 25px;
-        }
-
-        /* --- Print Modal Styles --- */
-        #print-modal {
-            display: none;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(10, 12, 20, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 30px rgba(0,0,0,0.8);
-            color: #fff;
-            z-index: 1000;
-            width: 300px;
-            backdrop-filter: blur(8px);
-        }
-
-        #print-modal h2 {
-            margin-top: 0;
-            font-size: 1.2rem;
-            border-bottom: 1px solid #444;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: #e0a96d;
-        }
-
-        .form-group { margin-bottom: 15px; }
-        .form-group label {
-            display: block;
-            font-size: 0.8rem;
-            color: #aaa;
-            margin-bottom: 5px;
-        }
-        .form-group input {
-            width: 100%;
-            background: #222;
-            border: 1px solid #444;
-            color: #fff;
-            padding: 8px;
-            font-family: inherit;
-            box-sizing: border-box;
-        }
-
-        .button-group {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-            gap: 10px;
-        }
-
-        button {
-            background: #333;
-            color: #fff;
-            border: 1px solid #555;
-            padding: 10px 16px;
-            cursor: pointer;
-            font-family: inherit;
-            transition: background 0.2s;
-            border-radius: 4px;
-            width: 100%;
-            font-weight: bold;
-        }
-        button:hover { background: #555; }
-        
-        button#btn-print, button#btn-close-info {
-            background: #e0a96d;
-            border-color: #e0a96d;
-            color: #111;
-        }
-        button#btn-print:hover, button#btn-close-info:hover { 
-            background: #d19a5c; 
-        }
-    </style>
-    
-    <script src="three.min.js"></script>
-    <script src="OrbitControls.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Air-Tumbleweeds</title>
+<meta name="description" content="Essential Elements · Air — Tumbleweeds. Real-time generative work by Dr. Bill Kolomyjec.">
+<script src="lib/three.r128.min.js"></script>
+<script src="lib/ee-suite.js"></script>
+<!-- the artist's settings, if saved (see the Artist's settings section of the panel) -->
+<script src="artist/EssentialElement-Air.artist.js" onerror="this.remove()"></script>
 </head>
 <body>
+<script>
+/* ==========================================================================
+   Essential Elements · Air — Tumbleweeds
+   (c) 2026 Dr. Bill Kolomyjec. All rights reserved.
+   A gusting desert wind drives fractal tumbleweeds, large and small, across a
+   rippled sand flat beside a gravel road. The wind is seen in everything it moves:
+   two lines of telephone wire swing between weathered poles, sand snakes and
+   saltating grains stream across the road with each gust, dust banks roll past,
+   low clouds drift from right to left, and the sand spills onto the road in
+   wandering drifts.
+   Standardized for the suite from tumbleweeds_3D_v9 (three.js 0.160 → the suite's
+   local r128, with 0.160's colour pipeline reproduced so the look is unchanged).
+   Final, November 2026.
+   ========================================================================== */
+EE.init({
+    id: 'air', file: 'EssentialElement-Air', title: 'Air-Tumbleweeds',
+    element: 'Air', name: 'Tumbleweeds', subtitle: 'Fractal tumbleweeds driven by a gusting desert wind',
+    year: 2026, artist: 'Dr. Bill Kolomyjec',
+    accent: '#e0a96d', ground: '#87cefa',
+    seed: 1,
+    params: [
+        { group: 'Wind', key: 'wind',     label: 'Wind strength',   min: 0.3, max: 2.0, step: 0.05, value: 1.0, unit: '×' },
+        { group: 'Wind', key: 'gusts',    label: 'Gustiness',       min: 0,   max: 1.5, step: 0.05, value: 1.0 },
+        { group: 'Wind', key: 'cross',    label: 'Cross-currents',  min: 0,   max: 2,   step: 0.05, value: 1.0 },
+        { group: 'Wind', key: 'dust',     label: 'Dust',            min: 0,   max: 1.5, step: 0.05, value: 1.0 },
+        { group: 'Wind', key: 'sand',     label: 'Blowing sand',    min: 0,   max: 2,   step: 0.05, value: 1.0 },
+        { group: 'Wind', key: 'sway',     label: 'Wire sway',       min: 0,   max: 2,   step: 0.05, value: 1.0 },
+        { group: 'Tumbleweeds', key: 'weeds',  label: 'Tumbleweeds', min: 10, max: 120, step: 1, value: 65, reload: true },
+        { group: 'Tumbleweeds', key: 'bounce', label: 'Bounce',      min: 0.2, max: 0.85, step: 0.05, value: 0.6 },
+        { group: 'Desert', key: 'sun',    label: 'Sunlight',        min: 0.4, max: 2.0, step: 0.05, value: 1.2 },
+        { group: 'Desert', key: 'clouds', label: 'Clouds',          type: 'toggle', value: true },
+        { group: 'Desert', key: 'cloudDrift', label: 'Cloud drift', min: 0, max: 3, step: 0.05, value: 1.0 },
+        { group: 'Desert', key: 'wires',  label: 'Poles & wires',   type: 'toggle', value: true },
+        { group: 'Camera', key: 'camHeight', label: 'Eye height',   min: 2,  max: 20, step: 0.5, value: 7.5 },
+        { group: 'Camera', key: 'camBack',   label: 'Distance back', min: 4, max: 40, step: 0.5, value: 12 },
+        { group: 'Framing', key: 'fovLandscape', label: 'Field of view · landscape', min: 30, max: 80, step: 1, value: 45, unit: '°' },
+        { group: 'Framing', key: 'fovPortrait',  label: 'Field of view · portrait',  min: 40, max: 110, step: 1, value: 72, unit: '°' },
+    ],
+    interactionNote: 'Drag to look around · scroll to move closer or farther',
+    keys: [
+        { key: 'arrowup', label: '↑ ↓', desc: 'wind strength', action: () => nudge(0.1) },
+        { key: 'arrowdown', label: '', desc: '', action: () => nudge(-0.1) },
+        { key: 'g', label: 'G', desc: 'send a gust', action: () => gust() },
+        { key: 'r', label: 'R', desc: 'reset the view', action: () => { orbit.tYaw = 0; orbit.tPitch = 0; orbit.tZoom = 1; } },
+    ],
+    canvas: () => renderer.domElement,
+    resize: (w, h) => resize(w, h),
+    update: (dt, t) => update(dt, t),
+    render: () => render(),
+    onParam: (k, v) => onParam(k, v),
+});
+const P = EE.p;
+const R = EE.random;          // seeded: the same seed always gives the same desert, weeds and wind
 
-    <div id="hint">Press Ctrl+I for Info</div>
+// --- colour pipeline: reproduce three.js 0.160 (sRGB inputs, linear lighting, no π on lights, sRGB out)
+const C = hex => new THREE.Color(hex).convertSRGBToLinear();
+// (0.160 leaves canvas textures unconverted, so they stay that way here; only the sky is a true sRGB image)
+const SKY_TEX = cv => { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t; };
 
-    <!-- Info Dialog Box -->
-    <div id="info-modal">
-        <h2>3D Rolling Tumbleweeds</h2>
-        <p>Drag to Look | Scroll to Zoom</p>
-        <p>'Space' or 'P' to Pause</p>
-        <p>'Ctrl+P' to Print | 'Ctrl+I' for Info</p>
-        <p class="copyright">&copy;2026 Dr. Bill Kolomyjec.<br>All rights reserved.</p>
-        <button id="btn-close-info">Close</button>
-    </div>
+// --- Core scene
+const roadWidth = 14;
+const poleHeight = 15;
+const GRAVITY = -15.0;
 
-    <!-- Print Dialog Box -->
-    <div id="print-modal">
-        <h2>Print Settings</h2>
-        <div class="form-group">
-            <label for="inp-filename">Filename</label>
-            <input type="text" id="inp-filename" value="Tumbleweeds.png">
-        </div>
-        <div class="form-group">
-            <label for="inp-width">Width (px)</label>
-            <input type="number" id="inp-width" value="1920">
-        </div>
-        <div class="form-group">
-            <label for="inp-height">Height (px)</label>
-            <input type="number" id="inp-height" value="1080">
-        </div>
-        <div class="button-group">
-            <button id="btn-cancel">Cancel</button>
-            <button id="btn-print">Print / Save</button>
-        </div>
-    </div>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(P.fovLandscape, 16 / 9, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: EE.rendering });
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.physicallyCorrectLights = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+EE.stage.appendChild(renderer.domElement);
 
-    <script>
+// --- the sky (was a CSS gradient behind a transparent canvas; now part of the image, so exports carry it)
+scene.background = (() => {
+    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 512;
+    const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#3fa0ff'); gr.addColorStop(0.4, '#87CEFA'); gr.addColorStop(0.75, '#e0a96d'); gr.addColorStop(1, '#e0a96d');
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+    return SKY_TEX(cv);
+})();
 
-        // --- Core Scene Variables ---
-        let scene, camera, renderer, controls;
-        const clock = new THREE.Clock();
-        const roadWidth = 14;
-        const poleHeight = 15; 
-        let isPaused = false; 
+// --- Wind
+const wind = { speed: 5.0, target: 5.0, timer: 3.0, median: 5.0, swayPhase: 0.0, angle: 0.0, angleTarget: 0.0 };
 
-        // --- Object Arrays ---
-        let tumbleweeds = [];
-        let physics = [];
-        let dustClouds = []; 
-        let wires = []; 
+// --- Procedural noise (bedforms); offsets follow the seed so each seed lays down its own dunes
+const OX = R() * 1000, OZ = R() * 1000;
+function hash(x, y) { const m = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return m - Math.floor(m); }
+function noise(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c * (1 - ux) * uy + d * ux * uy;
+}
+function fbm(x, y, octaves = 4) {
+    let v = 0, amp = 0.5;
+    for (let i = 0; i < octaves; i++) { v += noise(x, y) * amp; x *= 2; y *= 2; amp *= 0.5; }
+    return v;
+}
+function getMacroElevation(x, z) { return fbm((x + OX) * 0.005, (z + OZ) * 0.005, 3) * 12.0; }
+/* Where the desert meets the road: the sand edge wanders in long waves, and in places a drift tongue
+ * reaches well onto the road. Each side has its own waves. Mirrored in the road shader (ROAD_EDGE_GLSL). */
+function sandEdge(z, side) {
+    const p = side > 0 ? 0.0 : 2.7;
+    const w = 0.5 + 0.5 * (0.55 * Math.sin(z * 0.071 + p) + 0.3 * Math.sin(z * 0.173 + 1.3 + p * 1.7) + 0.15 * Math.sin(z * 0.41 + 0.6 + p * 2.3));
+    return 9.4 - 5.6 * Math.pow(w, 1.8);
+}
+function getElevation(x, z) {
+    const macro = getMacroElevation(x, z);
+    const warpPhase = fbm((x + OX) * 0.016, (z + OZ) * 0.25, 3) * 15.0;
+    const warpMacro = fbm((x + OX) * 0.0075, (z + OZ) * 0.075, 2) * 8.0;
+    const phase = (-x * 2.0) + warpPhase + warpMacro;
+    let t = (phase / (Math.PI * 2)) % 1.0; if (t < 0) t += 1.0;
+    const ripple = t < 0.75 ? Math.pow(t / 0.75, 1.5) : 1.0 - Math.pow((t - 0.75) / 0.25, 1.5);   // gentle stoss, steep lee
+    let roadMask = Math.max(0, Math.min(1, (Math.abs(x) - (sandEdge(z, Math.sign(x) || 1) - 3.5)) / 8.0));
+    roadMask = roadMask * roadMask * (3 - 2 * roadMask);
+    return macro + ripple * 0.3 * roadMask;
+}
 
-        // --- Global Wind System ---
-        let wind = {
-            speed: 5.0,
-            target: 5.0,
-            timer: 3.0,
-            median: 5.0, 
-            swayPhase: 0.0,
-            angle: 0.0,       // 0.0 represents prevailing direction (straight along -X)
-            angleTarget: 0.0  // Target angle for turbulent cross-current shifts
-        };
+// --- Textures
+function createShadowTexture() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const ctx = cv.getContext('2d');
+    const gr = ctx.createRadialGradient(128, 128, 10, 128, 128, 110);
+    gr.addColorStop(0, 'rgba(15,10,5,0.8)'); gr.addColorStop(0.4, 'rgba(15,10,5,0.5)'); gr.addColorStop(1, 'rgba(15,10,5,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = 'rgba(15,10,5,0.4)'; ctx.lineCap = 'round';
+    for (let i = 0; i < 70; i++) {                      // porous twig shadows
+        ctx.lineWidth = R() * 3 + 1; ctx.beginPath();
+        const a = R() * Math.PI * 2, r1 = R() * 40, r2 = 60 + R() * 50;
+        const ca = a + (R() - 0.5) * 2.0, cr = (r1 + r2) / 2;
+        ctx.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1);
+        ctx.quadraticCurveTo(128 + Math.cos(ca) * cr, 128 + Math.sin(ca) * cr, 128 + Math.cos(a) * r2, 128 + Math.sin(a) * r2);
+        ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(15,10,5,0.3)';
+    for (let i = 0; i < 60; i++) {
+        const a = R() * Math.PI * 2, r = 40 + R() * 70;
+        ctx.beginPath(); ctx.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, R() * 2 + 1, 0, Math.PI * 2); ctx.fill();
+    }
+    return new THREE.CanvasTexture(cv);
+}
+function createWoodTexture() {                      // old, sun-bleached, deeply checked cedar
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 1024;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#9a948c'; ctx.fillRect(0, 0, 256, 1024);
+    for (let i = 0; i < 900; i++) {                   // fibre streaks, silver to brown-grey
+        const v = 110 + R() * 70, w = R() * 3 + 1, h = R() * 120 + 20;
+        ctx.fillStyle = `rgba(${v + 6},${v},${v - 8},0.35)`; ctx.fillRect(R() * 256, R() * 1024, w, h);
+    }
+    for (let i = 0; i < 26; i++) {                    // long weather checks, dark and wandering
+        let x = R() * 256, y = R() * 1024; const len = 120 + R() * 500, wd = 1.5 + R() * 3.5;
+        ctx.strokeStyle = 'rgba(40,34,30,0.85)'; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(x, y);
+        for (let k = 0; k < len; k += 12) { x += (R() - 0.5) * 3; y += 12; ctx.lineTo(x, y); }
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(205,200,190,0.35)'; ctx.lineWidth = 1; ctx.stroke();   // a bleached lip along it
+    }
+    for (let i = 0; i < 6; i++) {                     // knots
+        const x = R() * 256, y = R() * 1024, r = 4 + R() * 8;
+        ctx.fillStyle = 'rgba(50,40,32,0.8)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 1.5); return t;
+}
+function createDustTexture() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const ctx = cv.getContext('2d'), gr = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(201,168,131,1)'); gr.addColorStop(0.5, 'rgba(201,168,131,0.5)'); gr.addColorStop(1, 'rgba(201,168,131,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(cv);
+}
+function createRoadTexture() {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+    const ctx = cv.getContext('2d'), gr = ctx.createLinearGradient(0, 0, 512, 0);
+    gr.addColorStop(0, 'rgba(160,150,140,1)'); gr.addColorStop(1, 'rgba(160,150,140,1)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 20000; i++) {
+        const x = R() * 512, y = R() * 512, edge = Math.min(x, 512 - x);
+        if (edge < 75 && R() > edge / 75) continue;   // thinner grit toward the edges (the sand edge itself is drawn in the road shader)
+        ctx.fillStyle = R() > 0.5 ? 'rgba(100,100,100,0.5)' : 'rgba(220,220,220,0.4)';
+        ctx.fillRect(x, y, 1.5 + R() * 2, 1.5 + R() * 2);
+    }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 20); return t;
+}
 
-        const GRAVITY = -15.0;
-        const BOUNCE_FACTOR = -0.6;
-        
-        // --- Shared Geometries & Materials ---
-        const twigGeo = new THREE.CylinderGeometry(1, 1, 1, 5);
-        twigGeo.translate(0, 0.5, 0); 
-        const weedColors = [0x5c4033, 0x6e5c4f, 0x4a3c31, 0x8b7355, 0x70543e, 0x555555, 0x696969, 0x8a7f72, 0x453f3c];
+// --- Fractal tumbleweeds
+const twigGeo = new THREE.CylinderGeometry(1, 1, 1, 5); twigGeo.translate(0, 0.5, 0);
+const weedColors = [0x5c4033, 0x6e5c4f, 0x4a3c31, 0x8b7355, 0x70543e, 0x555555, 0x696969, 0x8a7f72, 0x453f3c];
+function buildFractal3D(out, start, dir, axis, length, angle, shrink, levels, thickness) {
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    out.push(new THREE.Matrix4().compose(start, q, new THREE.Vector3(thickness, length, thickness)));
+    const end = start.clone().add(dir.clone().multiplyScalar(length));
+    if (levels > 0) {
+        buildFractal3D(out, end, dir.clone().applyAxisAngle(axis, angle).normalize(), axis, length * shrink, angle, shrink, levels - 1, thickness * 0.7);
+        const mid = start.clone().lerp(end, 0.5), dMid = dir.clone().applyAxisAngle(axis, -2 * angle).normalize();
+        buildFractal3D(out, mid, dMid, axis.clone().applyAxisAngle(dMid, Math.PI / 2.5).normalize(), length * shrink, angle, shrink, levels - 1, thickness * 0.7);
+    }
+}
+function createFractalTumbleweed(baseRadius, colorHex) {
+    const transforms = [], numRoots = 16 + Math.floor(R() * 8), golden = (1 + Math.sqrt(5)) / 2;
+    for (let i = 0; i < numRoots; i++) {
+        const theta = 2 * Math.PI * i / golden, phi = Math.acos(1 - 2 * (i + 0.5) / numRoots);
+        const dir = new THREE.Vector3(Math.cos(theta) * Math.sin(phi), Math.sin(theta) * Math.sin(phi), Math.cos(phi));
+        const length = baseRadius * (0.25 + R() * 0.15), angle = 0.2 + R() * 0.3, shrink = 0.65 + R() * 0.15, levels = 4 + Math.floor(R() * 2);
+        const arb = Math.abs(dir.y) > 0.99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        buildFractal3D(transforms, new THREE.Vector3(), dir, new THREE.Vector3().crossVectors(dir, arb).normalize(), length, angle, shrink, levels, baseRadius * 0.02);
+    }
+    const mesh = new THREE.InstancedMesh(twigGeo, new THREE.MeshStandardMaterial({ color: C(colorHex), roughness: 0.9, metalness: 0.1 }), transforms.length);
+    transforms.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.frustumCulled = false;            // r128 culls instanced meshes by the single twig's bounds
+    const g = new THREE.Group(); g.add(mesh); return g;
+}
 
-        // --- Procedural Math & Noise (Bedforms) ---
-        function hash(x, y) {
-            let m = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-            return m - Math.floor(m);
+// --- Lighting
+scene.add(new THREE.AmbientLight(C(0xffeedd), 0.4));
+const sunLight = new THREE.DirectionalLight(C(0xffffff), P.sun);
+sunLight.position.set(50, 40, 6);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(4096, 4096);
+Object.assign(sunLight.shadow.camera, { near: 0.5, far: 800, left: -150, right: 150, top: 100, bottom: -600 });
+sunLight.shadow.bias = -0.0001; sunLight.shadow.normalBias = 0.05;
+scene.add(sunLight);
+
+// --- Ground (sand with wind ripples)
+{
+    const geo = new THREE.PlaneGeometry(300, 600, 250, 500), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, getElevation(pos.getX(i), -pos.getY(i) - 250));
+    geo.computeVertexNormals();
+    const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: C(0xD2B48C), roughness: 0.95, metalness: 0.05 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.z = -250; ground.receiveShadow = true;
+    scene.add(ground);
+}
+// --- Road (soft gravel)
+const ROAD_EDGE_GLSL = `
+    float reH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float reN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        return mix(mix(reH(i), reH(i+vec2(1,0)), f.x), mix(reH(i+vec2(0,1)), reH(i+vec2(1,1)), f.x), f.y); }
+    float sandEdge(float z, float side){
+        float p = side > 0.0 ? 0.0 : 2.7;
+        float w = 0.5 + 0.5 * (0.55 * sin(z * 0.071 + p) + 0.3 * sin(z * 0.173 + 1.3 + p * 1.7) + 0.15 * sin(z * 0.41 + 0.6 + p * 2.3));
+        return 9.4 - 5.6 * pow(w, 1.8);
+    }
+    float roadEdge(vec3 wp){
+        float ax = abs(wp.x), e = sandEdge(wp.z, sign(wp.x + 1e-4));
+        // ragged: wind-scalloped wobble, then a scatter of grains across the margin
+        e += 1.1 * (reN(wp.xz * vec2(0.9, 0.35)) - 0.5) + 0.5 * (reN(wp.xz * 2.6 + 9.0) - 0.5);
+        float m = 1.0 - smoothstep(e - 2.6, e + 0.5, ax);
+        float grit = reH(floor(wp.xz * 7.0));
+        m *= mix(step(grit, m * 1.6), 1.0, 0.35) * smoothstep(0.0, 0.5, m) + (1.0 - smoothstep(0.0, 0.5, m)) * m * step(grit, m * 1.6);
+        return m;
+    }
+`;
+{
+    const geo = new THREE.PlaneGeometry(roadWidth * 1.6, 600, 16, 500), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, getMacroElevation(pos.getX(i), -pos.getY(i) - 250) + 0.05);
+    geo.computeVertexNormals();
+    const roadMat = new THREE.MeshStandardMaterial({ map: createRoadTexture(), transparent: true, depthWrite: false, roughness: 1.0 });
+    roadMat.onBeforeCompile = sh => {
+        sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <project_vertex>',
+            '#include <project_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = 'varying vec3 vWp;\n' + ROAD_EDGE_GLSL + sh.fragmentShader.replace('#include <map_fragment>',
+            '#include <map_fragment>\n diffuseColor.a *= roadEdge(vWp);');
+    };
+    const road = new THREE.Mesh(geo, roadMat);
+    road.rotation.x = -Math.PI / 2; road.position.z = -250; road.receiveShadow = true;
+    scene.add(road);
+}
+// --- Scrub brush
+{
+    const geo = new THREE.SphereGeometry(1, 8, 8); geo.translate(0, 0.5, 0);
+    const mat = new THREE.MeshStandardMaterial({ color: C(0x556b2f), roughness: 1.0 });
+    for (let i = 0; i < 350; i++) {
+        const b = new THREE.Mesh(geo, mat), side = R() > 0.5 ? 1 : -1;
+        const x = side * (10 + R() * 120), z = 20 - R() * 560, s = 0.3 + R() * 1.2;
+        b.position.set(x, getElevation(x, z) - 0.15, z);
+        b.scale.set(s, s * (0.3 + R() * 0.4), s); b.rotation.y = R() * Math.PI;
+        b.castShadow = b.receiveShadow = true;
+        scene.add(b);
+    }
+}
+// --- Mountains at the horizon, fading into the haze
+{
+    const n = 60, span = 2200, spacing = span / n;
+    for (let i = 0; i < n; i++) {
+        const depth = R();
+        const col = new THREE.Color(0xa8855e).lerp(new THREE.Color(0xe0a96d), depth * 0.85).convertSRGBToLinear();
+        const radius = 70 + depth * 40 + R() * 40;
+        const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 16, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 1.0, flatShading: true }));
+        m.position.set(-1100 + i * spacing + (R() * 15 - 7.5), -20, -500 - depth * 250);
+        let hs = 0.25 + R() * 0.2; if (R() > 0.8) hs += 0.3 + R() * 0.4; hs *= 0.75;
+        m.scale.set(2.2 + R() * 0.6, hs, 0.5);
+        scene.add(m);
+    }
+}
+// --- Wispy clouds — drifting right to left with the wind, faster in the gusts
+const CLOUD_SPAN = 460;            // they wrap round beyond the edges of the view, fading out and in
+const clouds = new THREE.Group(); scene.add(clouds);
+{
+    for (let i = 0; i < 12; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: C(0xffeadd), transparent: true, opacity: 0.3, depthWrite: false });
+        const cg = new THREE.Group(), puffs = 3 + Math.floor(R() * 4);
+        cg.userData = { mat, drift: 0.7 + R() * 0.6 };     // lower, nearer clouds ride the wind a little faster
+        for (let j = 0; j < puffs; j++) {
+            const p = new THREE.Mesh(new THREE.SphereGeometry(10 + R() * 8, 16, 16), mat);
+            p.position.set(j * 12 - puffs * 6, R() * 4 - 2, R() * 10 - 5); p.scale.set(2.0, 0.3, 1);
+            cg.add(p);
         }
+        cg.position.set(-CLOUD_SPAN + R() * 2 * CLOUD_SPAN, 50 + R() * 40, -200 - R() * 350);
+        clouds.add(cg);
+    }
+}
+// --- Telephone poles & wires
+/* Each pole carries two lines, rigged like the old desert lines: the upper on a brown porcelain spool
+ * bolted through a plate on the far side, the lower on a pale green glass insulator on a steel J-hook
+ * facing the road. Each wire hangs in its own sag and swings in the wind like a slow pendulum. */
+const poles = new THREE.Group(); scene.add(poles);
+const wires = [];
+const POLE_X = -15;
+const RIG = [   // where each wire is tied, relative to the pole top: x (out from the pole), y (down from the top)
+    { dx: -0.78, dy: -0.95, sag: 3.6, amp: 1.0,  freq: 1.0,  phase: 0.0 },   // upper line, on the porcelain spool
+    { dx:  1.02, dy: -2.35, sag: 3.0, amp: 1.25, freq: 0.83, phase: 1.9 },   // lower line, on the glass insulator
+];
+{
+    const poleGeo = new THREE.CylinderGeometry(0.27, 0.36, poleHeight, 10);
+    const poleMat = new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 1.0 });
+    const steel = new THREE.MeshStandardMaterial({ color: C(0x4a4642), roughness: 0.55, metalness: 0.6 });
+    const rust = new THREE.MeshStandardMaterial({ color: C(0x5a2e1e), roughness: 0.8, metalness: 0.3 });
+    const porcelain = new THREE.MeshStandardMaterial({ color: C(0x4a1610), roughness: 0.28, metalness: 0.05 });
+    const glass = new THREE.MeshStandardMaterial({ color: C(0xbfe3d0), roughness: 0.12, metalness: 0.0, transparent: true, opacity: 0.72,
+                                                   emissive: C(0x1c3a30), emissiveIntensity: 0.35 });
+    const wireMat = new THREE.MeshStandardMaterial({ color: C(0x2a2622), roughness: 0.6, metalness: 0.4 });
+    // porcelain spool: a fat drum with a deep groove for the wire
+    const spoolGeo = new THREE.LatheGeometry([[0.02, -0.2], [0.2, -0.2], [0.24, -0.16], [0.24, -0.08], [0.15, -0.04], [0.15, 0.04], [0.24, 0.08], [0.24, 0.16], [0.2, 0.2], [0.02, 0.2]]
+        .map(([x, y]) => new THREE.Vector2(x, y)), 20);
+    spoolGeo.rotateZ(Math.PI / 2);
+    // glass "beehive": a skirted dome sitting on the hook
+    const glassGeo = new THREE.LatheGeometry([[0.0, 0.42], [0.12, 0.41], [0.19, 0.34], [0.2, 0.24], [0.17, 0.2], [0.18, 0.13], [0.25, 0.06], [0.28, 0.0], [0.24, -0.02], [0.14, 0.0], [0.1, 0.2], [0.0, 0.22]]
+        .map(([x, y]) => new THREE.Vector2(x, y)), 22);
+    const boltGeo = new THREE.CylinderGeometry(0.045, 0.045, 1, 8);
+    const plateGeo = new THREE.BoxGeometry(0.06, 0.42, 0.34);
+    const tieGeo = new THREE.TorusGeometry(0.17, 0.022, 6, 16);
+    const hookCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0.3, 0.0, 0), new THREE.Vector3(0.62, -0.12, 0), new THREE.Vector3(0.95, -0.02, 0), new THREE.Vector3(1.02, 0.2, 0)]);
+    const hookGeo = new THREE.TubeGeometry(hookCurve, 16, 0.045, 6, false);
+    const part = (g, geo, mat, x, y, z, ry, rz, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+        if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz; if (sx) m.scale.set(sx, sy, sz); m.castShadow = true; g.add(m); return m; };
 
-        function noise(x, y) {
-            let ix = Math.floor(x), iy = Math.floor(y);
-            let fx = x - ix, fy = y - iy;
-            let ux = fx * fx * (3.0 - 2.0 * fx);
-            let uy = fy * fy * (3.0 - 2.0 * fy);
-            let a = hash(ix, iy);
-            let b = hash(ix + 1, iy);
-            let c = hash(ix, iy + 1);
-            let d = hash(ix + 1, iy + 1);
-            return a*(1-ux)*(1-uy) + b*ux*(1-uy) + c*(1-ux)*uy + d*ux*uy;
+    const anchors = [];   // per pole: the tie points of each wire, world space
+    for (let z = 10; z > -550; z -= 40) {
+        const gy = getMacroElevation(POLE_X, z), top = gy + poleHeight;
+        const g = new THREE.Group(); g.position.set(POLE_X, top, z); g.rotation.z = (R() - 0.5) * 0.03; poles.add(g);
+        const pole = part(g, poleGeo, poleMat, 0, -poleHeight / 2, 0); pole.rotation.y = R() * Math.PI * 2; pole.receiveShadow = true;
+        // upper line: bolt through the pole, plate, porcelain spool out on the far side
+        part(g, plateGeo, steel, -0.33, RIG[0].dy, 0);
+        part(g, boltGeo, steel, -0.55, RIG[0].dy, 0, 0, Math.PI / 2, 1, 0.6, 1);
+        part(g, spoolGeo, porcelain, RIG[0].dx, RIG[0].dy, 0);
+        part(g, tieGeo, wireMat, RIG[0].dx, RIG[0].dy, 0, Math.PI / 2);
+        // lower line: steel J-hook toward the road, glass insulator on it
+        part(g, plateGeo, steel, 0.33, RIG[1].dy - 0.05, 0);
+        part(g, hookGeo, rust, 0, RIG[1].dy - 0.2, 0);
+        part(g, glassGeo, glass, RIG[1].dx, RIG[1].dy - 0.02, 0);
+        part(g, tieGeo, wireMat, RIG[1].dx, RIG[1].dy + 0.12, 0, Math.PI / 2, 0, 0.75, 0.75, 0.75);
+        // old hardware left behind: bolt stubs at odd heights
+        for (let k = 0; k < 2; k++) {
+            const sd = R() < 0.5 ? -1 : 1, yy = -1.2 - R() * 3.5;
+            part(g, plateGeo, steel, sd * 0.33, yy, 0, 0, 0, 1, 0.8, 0.8);
+            part(g, boltGeo, rust, sd * 0.55, yy, 0, 0, Math.PI / 2, 1, 0.5, 1);
         }
-
-        function fbm(x, y, octaves = 4) {
-            let value = 0.0;
-            let amplitude = 0.5;
-            for (let i = 0; i < octaves; i++) {
-                value += noise(x, y) * amplitude;
-                x *= 2.0;
-                y *= 2.0;
-                amplitude *= 0.5;
-            }
-            return value;
-        }
-
-        function getMacroElevation(x, z) {
-            return fbm(x * 0.005, z * 0.005, 3) * 12.0;
-        }
-
-        function getElevation(x, z) {
-            let macro = getMacroElevation(x, z);
-
-            let rippleFreq = 2.0; 
-            
-            let warpPhase = fbm(x * 0.016, z * 0.25, 3) * 15.0; 
-            let warpMacro = fbm(x * 0.0075, z * 0.075, 2) * 8.0; 
-            
-            let phase = (-x * rippleFreq) + warpPhase + warpMacro;
-            
-            let t = (phase / (Math.PI * 2)) % 1.0;
-            if (t < 0) t += 1.0;
-            
-            let rippleHeight;
-            if (t < 0.75) {
-                let norm = t / 0.75;
-                rippleHeight = Math.pow(norm, 1.5); 
-            } else {
-                let norm = (t - 0.75) / 0.25;
-                rippleHeight = 1.0 - Math.pow(norm, 1.5); 
-            }
-            
-            let distFromRoad = Math.abs(x);
-            let roadMask = Math.max(0, Math.min(1, (distFromRoad - (roadWidth/2 - 2)) / 8.0));
-            roadMask = roadMask * roadMask * (3 - 2 * roadMask); 
-            
-            return macro + (rippleHeight * 0.3 * roadMask);
-        }
-
-        // --- Texture Generators ---
-        function createShadowTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-
-            // Draw a central dark mass for the core of the tumbleweed
-            const gradient = ctx.createRadialGradient(128, 128, 10, 128, 128, 110);
-            gradient.addColorStop(0, 'rgba(15, 10, 5, 0.8)'); // Very dark brown
-            gradient.addColorStop(0.4, 'rgba(15, 10, 5, 0.5)');
-            gradient.addColorStop(1, 'rgba(15, 10, 5, 0)');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, 256, 256);
-
-            // Draw porous, chaotic lines to simulate fractal twig shadows
-            ctx.strokeStyle = 'rgba(15, 10, 5, 0.4)';
-            ctx.lineCap = 'round';
-            for(let i = 0; i < 70; i++) {
-                ctx.lineWidth = Math.random() * 3 + 1;
-                ctx.beginPath();
-                const angle = Math.random() * Math.PI * 2;
-                const r1 = Math.random() * 40;
-                const r2 = 60 + Math.random() * 50;
-
-                const x1 = 128 + Math.cos(angle) * r1;
-                const y1 = 128 + Math.sin(angle) * r1;
-                const x2 = 128 + Math.cos(angle) * r2;
-                const y2 = 128 + Math.sin(angle) * r2;
-
-                const cpAngle = angle + (Math.random() - 0.5) * 2.0;
-                const cpR = (r1 + r2) / 2;
-                const cpx = 128 + Math.cos(cpAngle) * cpR;
-                const cpy = 128 + Math.sin(cpAngle) * cpR;
-
-                ctx.moveTo(x1, y1);
-                ctx.quadraticCurveTo(cpx, cpy, x2, y2);
-                ctx.stroke();
-            }
-
-            // Draw some debris / leaf shadow dots at the outer edges
-            ctx.fillStyle = 'rgba(15, 10, 5, 0.3)';
-            for(let i=0; i<60; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const r = 40 + Math.random() * 70;
-                ctx.beginPath();
-                ctx.arc(128 + Math.cos(angle)*r, 128 + Math.sin(angle)*r, Math.random()*2+1, 0, Math.PI*2);
-                ctx.fill();
-            }
-
-            return new THREE.CanvasTexture(canvas);
-        }
-        
-        const shadowMat = new THREE.MeshBasicMaterial({ 
-            map: createShadowTexture(), 
-            transparent: true, 
-            depthWrite: false
+        g.updateMatrixWorld(true);
+        anchors.push(RIG.map(r => g.localToWorld(new THREE.Vector3(r.dx, r.dy, 0))));
+    }
+    // the spans: a sagging curve between tie points, kept with each vertex's place along the span
+    for (let k = 1; k < anchors.length; k++) {
+        RIG.forEach((r, wi) => {
+            const a = anchors[k - 1][wi], b = anchors[k][wi];
+            const pts = [];
+            for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(a.clone().lerp(b, t).add(new THREE.Vector3(0, -r.sag * 4 * t * (1 - t), 0))); }
+            const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.032, 5, false);
+            const mesh = new THREE.Mesh(tube, wireMat); mesh.frustumCulled = false; mesh.castShadow = true;
+            poles.add(mesh);
+            const o = new Float32Array(tube.attributes.position.array), n = o.length / 3, sagW = new Float32Array(n);
+            for (let j = 0; j < n; j++) { const t = Math.min(1, Math.max(0, (o[j * 3 + 2] - a.z) / (b.z - a.z))); sagW[j] = 4 * t * (1 - t); }
+            wires.push({ mesh, orig: o, sagW, rig: r, span: k, swing: 0, vel: 0 });
         });
-        const shadowGeo = new THREE.PlaneGeometry(1, 1);
-        shadowGeo.rotateX(-Math.PI / 2);
+    }
+}
 
-        function createWoodTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 128;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#7a7065'; 
-            ctx.fillRect(0, 0, 128, 512);
-            for (let i = 0; i < 600; i++) {
-                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(80, 75, 70, 0.4)' : 'rgba(110, 100, 90, 0.4)';
-                const w = Math.random() * 2 + 1;
-                const h = Math.random() * 40 + 10;
-                ctx.fillRect(Math.random() * 128, Math.random() * 512, w, h);
-            }
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(1, 3);
-            return texture;
+// --- Dust banks streaming downwind
+const dustClouds = [];
+{
+    const dustMat = new THREE.SpriteMaterial({ map: createDustTexture(), transparent: true, depthWrite: false });
+    for (let i = 0; i < 15; i++) {
+        const d = new THREE.Sprite(dustMat.clone());
+        const z = R() < 0.25 ? 5 - R() * 25 : -40 - R() * 500;
+        d.position.set(400 - R() * 800, 20 + R() * 15, z);
+        d.scale.set(150 + R() * 200, 40 + R() * 30, 1);
+        d.speedOffset = R() * 8; d.baseOpacity = 0.25 + R() * 0.30; d.material.opacity = d.baseOpacity * P.dust;
+        scene.add(d); dustClouds.push(d);
+    }
+}
+// --- Blowing sand: two layers driven by the same wind as everything else
+/* 1. Sand snakes — sand-coloured streamers that slide low across the road and the flats, conforming to the ground;
+ *    they gather as a gust builds and thin out in the lulls.
+ * 2. Saltation — fine grains skipping along in low hops, faster and thicker in the gusts.           */
+const sandU = { uOff: { value: 0 }, uStrength: { value: 0 }, uTime: { value: 0 }, uAngle: { value: 0 } };
+{
+    const W = 170, D = 260, geo = new THREE.PlaneGeometry(W, D, 170, 260); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i) - 10, z = pos.getZ(i) - D / 2 + 15;
+        const road = Math.abs(x) < roadWidth * 0.8 ? getMacroElevation(x, z) + 0.05 : -1e9;
+        pos.setXYZ(i, x, Math.max(getElevation(x, z), road) + 0.07, z);
+    }
+    const mat = new THREE.ShaderMaterial({
+        uniforms: sandU, transparent: true, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+        vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+        fragmentShader: `
+            uniform float uOff, uStrength, uTime, uAngle; varying vec3 vW;
+            float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+                return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+            void main(){
+                // wind frame: u runs downwind, v across it
+                float ca = cos(uAngle), sa = sin(uAngle);
+                vec2 q = vec2(-vW.x * ca + vW.z * sa, vW.x * sa + vW.z * ca);
+                q.x -= uOff;
+                // snaking: the across-wind coordinate wanders as it travels
+                float wv = q.y + 5.0 * (n(vec2(q.x * 0.05, q.y * 0.05 + 3.0)) - 0.5) + 1.2 * sin(q.x * 0.13 + q.y * 0.21) + 0.5 * sin(q.x * 0.31 + q.y * 0.5);
+                // thin streamers: the crests of a ridged noise, long along the wind and narrow across it
+                float rid = 1.0 - abs(2.0 * n(vec2(q.x * 0.03, wv * 0.5)) - 1.0);
+                float line = smoothstep(0.84, 0.97, rid) + 0.45 * smoothstep(0.62, 0.95, rid);
+                // broken into runs: each streamer comes and goes along its length
+                float run = smoothstep(0.42, 0.72, n(vec2(q.x * 0.07 + 11.0, wv * 0.2)));
+                float puff = smoothstep(0.45, 0.85, n(vec2(q.x * 0.012 + 7.0, q.y * 0.025)));   // gust fronts arrive in patches
+                float d = length(vW.xz - cameraPosition.xz);
+                float a = line * run * (0.4 + 0.6 * puff) * uStrength * (1.0 - smoothstep(25.0, 85.0, d));
+                // the desert's own sand, a touch lighter; the crest of each streamer catches a little more sun
+                vec3 col = mix(vec3(0.63, 0.51, 0.37), vec3(0.72, 0.59, 0.44), smoothstep(0.9, 0.985, rid));
+                gl_FragColor = vec4(col, min(a, 1.0) * 0.65);
+            }`,
+    });
+    const snakes = new THREE.Mesh(geo, mat); snakes.frustumCulled = false; snakes.renderOrder = 2; scene.add(snakes);
+}
+const GRAINS = 4500, grain = { x: new Float32Array(GRAINS), z: new Float32Array(GRAINS), hgt: new Float32Array(GRAINS), vy: new Float32Array(GRAINS), sp: new Float32Array(GRAINS) };
+const grainGeo = new THREE.BufferGeometry();
+{
+    const pos = new Float32Array(GRAINS * 3), sz = new Float32Array(GRAINS);
+    for (let i = 0; i < GRAINS; i++) {
+        grain.x[i] = -60 + R() * 130; grain.z[i] = 12 - Math.pow(R(), 1.6) * 140; grain.hgt[i] = R() * 0.3; grain.sp[i] = 0.7 + R() * 0.8;
+        sz[i] = 0.6 + R() * 1.0;
+    }
+    grainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    grainGeo.setAttribute('size', new THREE.BufferAttribute(sz, 1));
+    const mat = new THREE.ShaderMaterial({
+        uniforms: { uStrength: sandU.uStrength, uScale: { value: 600 } }, transparent: true, depthWrite: false,
+        vertexShader: `attribute float size; uniform float uScale; varying float vA;
+            void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+                gl_PointSize = clamp(size * 60.0 / -mv.z, 1.2, 5.0); vA = clamp(1.0 - (-mv.z - 20.0) / 50.0, 0.0, 1.0); }`,
+        fragmentShader: `uniform float uStrength; varying float vA;
+            void main(){ vec2 c = gl_PointCoord - 0.5; float r = dot(c, c); if (r > 0.25) discard;
+                gl_FragColor = vec4(0.64, 0.52, 0.39, (1.0 - r * 4.0) * vA * uStrength * 0.85); }`,
+    });
+    const pts = new THREE.Points(grainGeo, mat); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+}
+let sandStrength = 0;
+function updateSand(dt, t) {
+    // sand moves only above a threshold wind; follows the gusts with a short lag
+    const want = Math.min(1, Math.max(0, (wind.speed - 3.5) / 8.5)) * P.sand;
+    sandStrength += (want - sandStrength) * Math.min(1, dt * 2.5);
+    sandU.uStrength.value = Math.min(1.5, sandStrength);
+    sandU.uOff.value += wind.speed * 1.6 * dt;
+    sandU.uTime.value = t; sandU.uAngle.value = wind.angle;
+    const ca = Math.cos(wind.angle), sa = Math.sin(wind.angle), pos = grainGeo.attributes.position.array;
+    for (let i = 0; i < GRAINS; i++) {
+        const v = wind.speed * 1.9 * grain.sp[i];
+        grain.x[i] -= ca * v * dt; grain.z[i] += sa * v * dt;
+        if (grain.hgt[i] > 0 || grain.vy[i] > 0) { grain.vy[i] -= 9.8 * dt; grain.hgt[i] = Math.max(0, grain.hgt[i] + grain.vy[i] * dt); }
+        if (grain.hgt[i] <= 0) { grain.vy[i] = 0; if (R() < dt * 6 * sandStrength) grain.vy[i] = 0.8 + R() * 2.2 * sandStrength; }   // the next hop
+        if (grain.x[i] < -60) { grain.x[i] += 130; grain.z[i] = 12 - Math.pow(R(), 1.6) * 140; }
+        const gx = grain.x[i], gz = grain.z[i];
+        const gyy = Math.abs(gx) < roadWidth * 0.8 ? Math.max(getMacroElevation(gx, gz) + 0.05, getElevation(gx, gz)) : getElevation(gx, gz);
+        pos[i * 3] = gx; pos[i * 3 + 1] = gyy + 0.05 + grain.hgt[i]; pos[i * 3 + 2] = gz;
+    }
+    grainGeo.attributes.position.needsUpdate = true;
+}
+
+// --- Tumbleweeds, released one after another
+const tumbleweeds = [], physics = [];
+{
+    const shadowTex = createShadowTexture(), shadowGeo = new THREE.PlaneGeometry(1, 1); shadowGeo.rotateX(-Math.PI / 2);
+    let release = 0;
+    for (let i = 0; i < Math.round(P.weeds); i++) {
+        // sizes from 0.3 to 3.0 (the original 1.2–2.0, down to 75% smaller and up to 50% bigger):
+        // most stay in the middle band, about a quarter are small, a few are big
+        const sz = R();
+        const baseRadius = sz < 0.25 ? 0.3 + (sz / 0.25) * 0.9 : sz < 0.85 ? 1.2 + ((sz - 0.25) / 0.6) * 0.8 : 2.0 + ((sz - 0.85) / 0.15) * 1.0;
+        const heft = 1 + 0.3 * Math.max(0, 1 - baseRadius / 1.2) - 0.12 * Math.max(0, baseRadius - 2.0);   // light ones skitter, big ones lumber
+        const weed = createFractalTumbleweed(baseRadius, weedColors[Math.floor(R() * weedColors.length)]);
+        const smat = new THREE.MeshBasicMaterial({ map: shadowTex.clone(), transparent: true, depthWrite: false });
+        smat.map.needsUpdate = true; smat.map.center.set(0.5, 0.5);
+        const shadow = new THREE.Mesh(shadowGeo, smat); shadow.visible = false; scene.add(shadow);
+        if (i > 0) release += R() * 0.4 + 0.1;
+        physics.push({ speedVariance: (0.8 + R() * 0.4) * heft, velocityY: 0, isActive: false, activationTime: release, baseRadius, shadow });
+        weed.position.set(70 + R() * 40, baseRadius, Math.pow(R(), 1.5) * -350 + 20);
+        weed.visible = false;
+        scene.add(weed); tumbleweeds.push(weed);
+    }
+}
+
+// --- Camera: fixed at the roadside in gallery mode; interactive mode can orbit and zoom (eased)
+const orbit = { yaw: 0, pitch: 0, zoom: 1, tYaw: 0, tPitch: 0, tZoom: 1 };
+const camTarget = new THREE.Vector3();
+function placeCamera(dt) {
+    const k = 1 - Math.exp(-dt * 6);
+    orbit.yaw += (orbit.tYaw - orbit.yaw) * k; orbit.pitch += (orbit.tPitch - orbit.pitch) * k; orbit.zoom += (orbit.tZoom - orbit.zoom) * k;
+    const camY = getMacroElevation(0, P.camBack) + P.camHeight;
+    camTarget.set(0, getMacroElevation(0, -20) + 2.0, -20);
+    const off = new THREE.Vector3(0, camY - camTarget.y, P.camBack + 20).multiplyScalar(orbit.zoom);
+    const sph = new THREE.Spherical().setFromVector3(off);
+    sph.theta += orbit.yaw;
+    sph.phi = Math.max(0.15, Math.min(Math.PI / 2.05, sph.phi + orbit.pitch));
+    camera.position.copy(camTarget).add(new THREE.Vector3().setFromSpherical(sph));
+    const floorY = getElevation(camera.position.x, camera.position.z) + 1.0;
+    if (camera.position.y < floorY) camera.position.y = floorY;
+    camera.lookAt(camTarget);
+}
+
+// --- The frame loop
+let gustQueued = false;
+function update(dt, t) {
+    dt = Math.min(dt, 0.1);
+    placeCamera(dt);
+
+    // wind: calm lulls, strong gusts, steady breezes — each with its own cross-current
+    wind.timer -= dt;
+    if (wind.timer <= 0 || gustQueued) {
+        const g = P.gusts, r = gustQueued ? 0.25 : R(); gustQueued = false;
+        if (r < 0.15 * g) { wind.target = 0.5 + R() * 1.0; wind.timer = 1.0 + R() * 1.5; wind.angleTarget = (R() - 0.5) * 0.3; }
+        else if (r < 0.35 * g) { wind.target = 12.0 + R() * 6.0; wind.timer = 1.0 + R() * 1.5; wind.angleTarget = (R() - 0.5) * 0.8; }
+        else if (r < 0.55) { wind.target = 3.0 + R() * 2.0; wind.timer = 2.0 + R() * 2.0; wind.angleTarget = (R() - 0.5) * 0.2; }
+        else { wind.target = 6.0 + R() * 4.0; wind.timer = 2.0 + R() * 3.0; wind.angleTarget = (R() - 0.5) * 0.1; }
+        wind.angleTarget *= P.cross;
+    }
+    const target = wind.target * P.wind;
+    wind.speed += (target - wind.speed) * Math.min(1, dt * (target > wind.speed ? 2.0 : 0.8));
+    wind.angle += (wind.angleTarget - wind.angle) * Math.min(1, dt * 1.5);
+    wind.swayPhase += dt * wind.speed * 0.5;
+
+    // tumbleweeds
+    for (let i = 0; i < tumbleweeds.length; i++) {
+        const weed = tumbleweeds[i], p = physics[i];
+        if (!p.isActive) {
+            if (t >= p.activationTime) { p.isActive = true; weed.visible = true; p.shadow.visible = true; }
+            else continue;
         }
-
-        function createDustTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-            gradient.addColorStop(0, 'rgba(201, 168, 131, 1)');   
-            gradient.addColorStop(0.5, 'rgba(201, 168, 131, 0.5)'); 
-            gradient.addColorStop(1, 'rgba(201, 168, 131, 0)');   
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, 256, 256);
-            return new THREE.CanvasTexture(canvas);
-        }
-
-        function createRoadTexture() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 512;
-            canvas.height = 512;
-            const ctx = canvas.getContext('2d');
-            const gradient = ctx.createLinearGradient(0, 0, 512, 0);
-            gradient.addColorStop(0, "rgba(160, 150, 140, 0)"); 
-            gradient.addColorStop(0.15, "rgba(160, 150, 140, 1)"); 
-            gradient.addColorStop(0.85, "rgba(160, 150, 140, 1)");
-            gradient.addColorStop(1, "rgba(160, 150, 140, 0)"); 
-            
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, 512, 512);
-
-            for (let i = 0; i < 20000; i++) {
-                const x = Math.random() * 512;
-                const y = Math.random() * 512;
-                const edgeDist = Math.min(x, 512 - x);
-                if (edgeDist < 75 && Math.random() > edgeDist / 75) continue;
-                ctx.fillStyle = Math.random() > 0.5 ? "rgba(100,100,100,0.5)" : "rgba(220,220,220,0.4)";
-                ctx.fillRect(x, y, 1.5 + Math.random() * 2, 1.5 + Math.random() * 2);
-            }
-
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.wrapS = THREE.RepeatWrapping;
-            texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(1, 20); 
-            return texture;
-        }
-
-        // --- 3D FRACTAL GENERATOR ---
-        function createFractalTumbleweed(baseRadius, colorHex) {
-            const transforms = [];
-            const numRoots = 16 + Math.floor(Math.random() * 8); 
-            const goldenRatio = (1 + Math.sqrt(5)) / 2;
-            
-            for (let i = 0; i < numRoots; i++) {
-                const theta = 2 * Math.PI * i / goldenRatio;
-                const phi = Math.acos(1 - 2 * (i + 0.5) / numRoots);
-                const dir = new THREE.Vector3(
-                    Math.cos(theta) * Math.sin(phi),
-                    Math.sin(theta) * Math.sin(phi),
-                    Math.cos(phi)
-                );
-                
-                const length = baseRadius * (0.25 + Math.random() * 0.15); 
-                const angle = 0.2 + Math.random() * 0.3; 
-                const shrink = 0.65 + Math.random() * 0.15;
-                const levels = 4 + Math.floor(Math.random() * 2);
-                
-                const arbitrary = new THREE.Vector3(0, 1, 0);
-                if (Math.abs(dir.y) > 0.99) arbitrary.set(1, 0, 0);
-                const axis = new THREE.Vector3().crossVectors(dir, arbitrary).normalize();
-                
-                const thickness = baseRadius * 0.02; 
-                buildFractal3D(transforms, new THREE.Vector3(0,0,0), dir, axis, length, angle, shrink, levels, thickness);
-            }
-            
-            const weedMaterial = new THREE.MeshStandardMaterial({ 
-                color: colorHex, roughness: 0.9, metalness: 0.1
-            });
-
-            const instancedMesh = new THREE.InstancedMesh(twigGeo, weedMaterial, transforms.length);
-            for(let i = 0; i < transforms.length; i++) {
-                instancedMesh.setMatrixAt(i, transforms[i]);
-            }
-            
-            const group = new THREE.Group();
-            group.add(instancedMesh);
-            return group;
-        }
-
-        function buildFractal3D(transforms, startPt, dir, axis, length, angle, shrink, levels, thickness) {
-            const quaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-            const scale = new THREE.Vector3(thickness, length, thickness);
-            const matrix = new THREE.Matrix4().compose(startPt, quaternion, scale);
-            transforms.push(matrix);
-            
-            const endPt = startPt.clone().add(dir.clone().multiplyScalar(length));
-            
-            if (levels > 0) {
-                const dirEnd = dir.clone().applyAxisAngle(axis, angle).normalize();
-                buildFractal3D(transforms, endPt, dirEnd, axis, length * shrink, angle, shrink, levels - 1, thickness * 0.7);
-                
-                const midPt = startPt.clone().lerp(endPt, 0.5);
-                const dirMid = dir.clone().applyAxisAngle(axis, -2 * angle).normalize();
-                const newAxis = axis.clone().applyAxisAngle(dirMid, Math.PI / 2.5).normalize();
-                buildFractal3D(transforms, midPt, dirMid, newAxis, length * shrink, angle, shrink, levels - 1, thickness * 0.7);
+        const groundY = getElevation(weed.position.x, weed.position.z);
+        p.velocityY += GRAVITY * dt;
+        weed.position.y += p.velocityY * dt;
+        if (weed.position.y <= groundY + p.baseRadius) {
+            weed.position.y = groundY + p.baseRadius;
+            if (Math.abs(p.velocityY) > 1.0) p.velocityY *= -P.bounce;
+            else {
+                p.velocityY = 0;
+                if (wind.speed > 6.0 && R() < dt * (wind.speed * 0.15)) p.velocityY = wind.speed * 0.6 + R() * 4.0;   // kicked airborne
             }
         }
+        const a = wind.angle + Math.sin(t * 2.0 + i) * 0.15 * P.cross;
+        const v = wind.speed * p.speedVariance * (p.velocityY > 0.5 ? 1.2 : 1.0);
+        weed.position.x -= Math.cos(a) * v * dt;
+        weed.position.z += Math.sin(a) * v * dt;
+        const roll = (v * dt) / p.baseRadius;
+        weed.rotation.z += Math.cos(a) * roll;
+        weed.rotation.x -= Math.sin(a) * roll;
+        p.shadow.material.map.rotation += roll;
 
-        // --- Print Functionality ---
-        function saveHighResImage(targetWidth, targetHeight, filename) {
-            const originalWidth = window.innerWidth;
-            const originalHeight = window.innerHeight;
+        const h = weed.position.y - groundY;                 // the porous shadow, cast away from the sun
+        p.shadow.position.set(weed.position.x - (50 / 40) * h, groundY + 0.15, weed.position.z - (6 / 40) * h);
+        const hr = Math.max(0, 1 - (weed.position.y - (groundY + p.baseRadius)) / 6.0);
+        const ss = p.baseRadius * 2.5 * (0.5 + 0.5 * hr);
+        p.shadow.scale.set(ss * 1.4, ss * 0.8, 1);
+        p.shadow.material.opacity = 0.6 * hr;
 
-            renderer.setSize(targetWidth, targetHeight);
-            camera.aspect = targetWidth / targetHeight;
-            camera.updateProjectionMatrix();
-
-            // Render single frame at new resolution
-            renderer.render(scene, camera);
-
-            try {
-                const dataURL = renderer.domElement.toDataURL('image/png');
-                const link = document.createElement('a');
-                link.href = dataURL;
-                link.download = filename;
-                link.click();
-            } catch (err) {
-                console.error("Error saving image:", err);
-            }
-
-            // Restore canvas
-            renderer.setSize(originalWidth, originalHeight);
-            camera.aspect = originalWidth / originalHeight; 
-            camera.updateProjectionMatrix();
-            renderer.render(scene, camera);
+        if (weed.position.x < -80 || weed.position.z > 50 || weed.position.z < -450) {   // recycle off-screen, upwind
+            weed.position.x = 70 + R() * 40;
+            weed.position.z = Math.pow(R(), 1.5) * -350 + 20;
+            weed.position.y = getElevation(weed.position.x, weed.position.z) + p.baseRadius;
+            p.velocityY = 0; weed.rotation.set(0, 0, 0);
         }
+    }
 
-        // --- UI Interactions ---
-        function setupUI() {
-            const infoModal = document.getElementById('info-modal');
-            const printModal = document.getElementById('print-modal');
-            const btnCloseInfo = document.getElementById('btn-close-info');
-            const btnCancel = document.getElementById('btn-cancel');
-            const btnPrint = document.getElementById('btn-print');
-            const inpWidth = document.getElementById('inp-width');
-            const inpHeight = document.getElementById('inp-height');
-            const inpFilename = document.getElementById('inp-filename');
-
-            window.addEventListener('keydown', (e) => {
-                // 1. Play/Pause
-                if ((e.code === 'Space' || e.key.toLowerCase() === 'p') && !e.ctrlKey && !e.metaKey) {
-                    if (printModal.style.display !== 'block' && infoModal.style.display !== 'block') {
-                        e.preventDefault();
-                        isPaused = !isPaused;
-                    }
-                }
-
-                // 2. Print Dialog
-                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
-                    e.preventDefault(); 
-                    printModal.style.display = 'block';
-                    infoModal.style.display = 'none';
-                    isPaused = true; 
-                }
-
-                // 3. Info Dialog
-                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
-                    e.preventDefault(); 
-                    infoModal.style.display = infoModal.style.display === 'block' ? 'none' : 'block';
-                    isPaused = infoModal.style.display === 'block';
-                }
-            });
-
-            btnCloseInfo.addEventListener('click', () => {
-                infoModal.style.display = 'none';
-                isPaused = false;
-            });
-
-            btnCancel.addEventListener('click', () => {
-                printModal.style.display = 'none';
-                isPaused = false; 
-            });
-
-            btnPrint.addEventListener('click', () => {
-                const w = parseInt(inpWidth.value) || 1920;
-                const h = parseInt(inpHeight.value) || 1080;
-                const filename = inpFilename.value || 'Tumbleweeds.png';
-                
-                saveHighResImage(w, h, filename);
-                printModal.style.display = 'none';
-                isPaused = false; 
-            });
+    // dust banks
+    for (let i = 0; i < dustClouds.length; i++) {
+        const d = dustClouds[i], a = wind.angle + Math.sin(t * 1.5 + i) * 0.1, v = wind.speed * 2.5 + d.speedOffset;
+        d.position.x -= Math.cos(a) * v * dt;
+        d.position.z += Math.sin(a) * v * dt;
+        const to = Math.min(0.55, d.baseOpacity * (0.5 + (wind.speed / wind.median) * 0.5)) * P.dust;
+        d.material.opacity += (to - d.material.opacity) * Math.min(1, dt * 1.5);
+        if (d.position.x < -400 || d.position.z > 100 || d.position.z < -650) {
+            d.position.set(400 + R() * 150, 20 + R() * 15, R() < 0.25 ? 5 - R() * 25 : -40 - R() * 500);
+            d.speedOffset = R() * 8; d.scale.set(150 + R() * 200, 40 + R() * 30, 1);
         }
+    }
 
-        function init() {
-            setupUI();
-
-            scene = new THREE.Scene();
-
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-            
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.shadowMap.enabled = true; 
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            document.body.appendChild(renderer.domElement);
-
-            // Apply high anisotropic filtering so the ground shadow texture looks crisp at grazing angles
-            shadowMat.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-            controls = new OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.maxPolarAngle = Math.PI / 2.05; 
-            controls.minDistance = 2; 
-            controls.maxDistance = 150; 
-
-            // --- Lighting ---
-            const ambientLight = new THREE.AmbientLight(0xffeedd, 0.4); 
-            scene.add(ambientLight);
-            
-            const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
-            directionalLight.position.set(50, 40, 6); 
-            directionalLight.castShadow = true;
-            directionalLight.shadow.mapSize.width = 4096;
-            directionalLight.shadow.mapSize.height = 4096;
-            directionalLight.shadow.camera.near = 0.5;
-            directionalLight.shadow.camera.far = 800;
-            directionalLight.shadow.camera.left = -150;
-            directionalLight.shadow.camera.right = 150;
-            directionalLight.shadow.camera.top = 100;
-            directionalLight.shadow.camera.bottom = -600;
-            
-            directionalLight.shadow.bias = -0.0001; 
-            directionalLight.shadow.normalBias = 0.05; 
-
-            scene.add(directionalLight);
-
-            // --- Generative Ground Plane (Desert Sand) ---
-            const groundGeometry = new THREE.PlaneGeometry(300, 600, 250, 500); 
-            const posBase = groundGeometry.attributes.position;
-            
-            for (let i = 0; i < posBase.count; i++) {
-                let localX = posBase.getX(i);
-                let localY = posBase.getY(i);
-                
-                let worldX = localX;
-                let worldZ = -localY - 250; 
-                
-                let elevation = getElevation(worldX, worldZ);
-                posBase.setZ(i, elevation); 
-            }
-            groundGeometry.computeVertexNormals();
-
-            const groundMaterial = new THREE.MeshStandardMaterial({ 
-                color: 0xD2B48C, roughness: 0.95, metalness: 0.05 
-            }); 
-            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
-            ground.rotation.x = -Math.PI / 2;
-            ground.position.y = 0;
-            ground.position.z = -250; 
-            ground.receiveShadow = true; 
-            scene.add(ground);
-
-            // --- Road Plane (Soft Gravel) ---
-            const roadGeometry = new THREE.PlaneGeometry(roadWidth * 1.6, 600, 16, 500); 
-            const roadPos = roadGeometry.attributes.position;
-            
-            for (let i = 0; i < roadPos.count; i++) {
-                let localX = roadPos.getX(i);
-                let localY = roadPos.getY(i);
-                let worldZ = -localY - 250;
-                
-                let macroEl = getMacroElevation(localX, worldZ);
-                roadPos.setZ(i, macroEl + 0.05); 
-            }
-            roadGeometry.computeVertexNormals();
-
-            const roadMaterial = new THREE.MeshStandardMaterial({ 
-                map: createRoadTexture(),
-                transparent: true,
-                depthWrite: false, 
-                roughness: 1.0 
-            }); 
-            const road = new THREE.Mesh(roadGeometry, roadMaterial);
-            road.rotation.x = -Math.PI / 2;
-            road.position.y = 0; 
-            road.position.z = -250; 
-            road.receiveShadow = true;
-            scene.add(road);
-
-            // --- Dynamic Camera Placement & Controls ---
-            const camY = getMacroElevation(0, 12);
-            const camTargetY = getMacroElevation(0, -20);
-            camera.position.set(0, camY + 7.5, 12); 
-            controls.target.set(0, camTargetY + 2.0, -20);
-            controls.update();
-
-            // --- Sparse Scrub Brush ---
-            const bushGeo = new THREE.SphereGeometry(1, 8, 8);
-            bushGeo.translate(0, 0.5, 0); 
-            const bushMat = new THREE.MeshStandardMaterial({ color: 0x556b2f, roughness: 1.0 }); 
-
-            for (let i = 0; i < 350; i++) {
-                const bush = new THREE.Mesh(bushGeo, bushMat);
-                const side = Math.random() > 0.5 ? 1 : -1;
-                const xPos = side * (10 + Math.random() * 120); 
-                const zPos = 20 - Math.random() * 560; 
-                
-                const bushY = getElevation(xPos, zPos); 
-                
-                const scale = 0.3 + Math.random() * 1.2;
-                // Sink the bushes slightly into the surface to cleanly dock their shadows to the undulating bedforms
-                bush.position.set(xPos, bushY - 0.15, zPos);
-                bush.scale.set(scale, scale * (0.3 + Math.random() * 0.4), scale); 
-                bush.rotation.y = Math.random() * Math.PI;
-                bush.castShadow = true;
-                bush.receiveShadow = true;
-                scene.add(bush);
-            }
-
-            // --- Layered Mountains at Horizon (Atmospheric Color Shift) ---
-            const numMountains = 60; 
-            const horizonSpan = 2200; 
-            const spacing = horizonSpan / numMountains;
-            
-            for(let i = 0; i < numMountains; i++) {
-                const depthMap = Math.random(); 
-                
-                // Sfumato Color interpolation
-                const baseColor = new THREE.Color(0xa8855e); 
-                const skyColor = new THREE.Color(0xe0a96d);
-                const mergedColor = baseColor.lerp(skyColor, depthMap * 0.85); 
-                
-                const mountainMaterial = new THREE.MeshStandardMaterial({ 
-                    color: mergedColor, 
-                    roughness: 1.0, 
-                    flatShading: true 
-                }); 
-                
-                const radius = 70 + (depthMap * 40) + Math.random() * 40;
-                const mountainGeo = new THREE.SphereGeometry(radius, 16, 12);
-                const mountain = new THREE.Mesh(mountainGeo, mountainMaterial);
-                
-                const baseWidth = -1100 + (i * spacing);
-                const xPos = baseWidth + (Math.random() * 15 - 7.5);
-                const zPos = -500 - (depthMap * 250); 
-                
-                mountain.position.set(xPos, -20, zPos); 
-                
-                let heightScale = 0.25 + Math.random() * 0.2;
-                if (Math.random() > 0.8) {
-                    heightScale += 0.3 + Math.random() * 0.4;
-                }
-                heightScale *= 0.75; 
-                
-                mountain.scale.set(2.2 + Math.random() * 0.6, heightScale, 0.5); 
-                scene.add(mountain);
-            }
-
-            // --- Wispy Clouds ---
-            const cloudMaterial = new THREE.MeshBasicMaterial({ color: 0xffeadd, transparent: true, opacity: 0.3 }); 
-            for(let i = 0; i < 12; i++) {
-                const cloudGroup = new THREE.Group();
-                const numPuffs = 3 + Math.floor(Math.random() * 4);
-                for(let j = 0; j < numPuffs; j++) {
-                    const puffGeo = new THREE.SphereGeometry(10 + Math.random() * 8, 16, 16);
-                    const puff = new THREE.Mesh(puffGeo, cloudMaterial);
-                    puff.position.set(j * 12 - (numPuffs * 6), Math.random() * 4 - 2, Math.random() * 10 - 5);
-                    puff.scale.set(2.0, 0.3, 1); 
-                    cloudGroup.add(puff);
-                }
-                const cX = -200 + Math.random() * 400;
-                const cY = 50 + Math.random() * 40;
-                const cZ = -200 - Math.random() * 350; 
-                cloudGroup.position.set(cX, cY, cZ);
-                scene.add(cloudGroup);
-            }
-
-            // --- Telephone Poles & Wires ---
-            const poleGeometry = new THREE.CylinderGeometry(0.25, 0.35, poleHeight, 8); 
-            const poleMaterial = new THREE.MeshStandardMaterial({ 
-                map: createWoodTexture(), 
-                roughness: 1.0 
-            }); 
-            const wireMaterial = new THREE.MeshBasicMaterial({ color: 0x111111 }); 
-            
-            let prevPolePos = null;
-
-            for (let z = 10; z > -550; z -= 40) { 
-                const poleGroundY = getMacroElevation(-15, z); 
-                const currentPolePos = new THREE.Vector3(-15, poleGroundY + poleHeight, z); 
-                
-                const pole = new THREE.Mesh(poleGeometry, poleMaterial);
-                pole.position.set(-15, poleGroundY + (poleHeight / 2), z); 
-                pole.castShadow = true; 
-                pole.receiveShadow = true;
-                scene.add(pole);
-                
-                if (prevPolePos) {
-                    const midPoint = new THREE.Vector3(
-                        -15, 
-                        ((prevPolePos.y + currentPolePos.y) / 2) - 3.5, 
-                        (prevPolePos.z + currentPolePos.z) / 2
-                    );
-                    const curve = new THREE.QuadraticBezierCurve3(prevPolePos, midPoint, currentPolePos);
-                    const tubeGeo = new THREE.TubeGeometry(curve, 8, 0.03, 4, false);
-                    const wire = new THREE.Mesh(tubeGeo, wireMaterial);
-                    scene.add(wire);
-                    
-                    wires.push({
-                        mesh: wire,
-                        originalPositions: new Float32Array(tubeGeo.attributes.position.array),
-                        prevPoleZ: prevPolePos.z,
-                        currPoleZ: currentPolePos.z
-                    });
-                }
-                prevPolePos = currentPolePos;
-            }
-            
-            // --- Synchronized Dust Clouds ---
-            const dustMat = new THREE.SpriteMaterial({ 
-                map: createDustTexture(), 
-                transparent: true, 
-                depthWrite: false 
-            });
-            
-            for (let i = 0; i < 15; i++) { 
-                const uniqueDustMat = dustMat.clone();
-                const dust = new THREE.Sprite(uniqueDustMat); 
-                
-                let zPos = Math.random() < 0.25 ? 5 - Math.random() * 25 : -40 - Math.random() * 500;
-                dust.position.set(400 - Math.random() * 800, 20 + Math.random() * 15, zPos);
-                dust.scale.set(150 + Math.random() * 200, 40 + Math.random() * 30, 1); 
-                
-                dust.speedOffset = Math.random() * 8; 
-                dust.baseOpacity = 0.25 + Math.random() * 0.30; 
-                dust.material.opacity = dust.baseOpacity;
-                
-                scene.add(dust);
-                dustClouds.push(dust);
-            }
-
-            // --- Create Tumbleweeds ---
-            const numTumbleweeds = 65; 
-            let cumulativeActivationTime = 0.0; 
-
-            for (let i = 0; i < numTumbleweeds; i++) {
-                const baseRadius = 1.2 + Math.random() * 0.8; 
-                const randomColor = weedColors[Math.floor(Math.random() * weedColors.length)];
-
-                const weed = createFractalTumbleweed(baseRadius, randomColor);
-                
-                // Clone the material and the map so we can rotate the shadow texture independently per tumbleweed
-                const uniqueShadowMat = shadowMat.clone();
-                uniqueShadowMat.map = shadowMat.map.clone();
-                uniqueShadowMat.map.center.set(0.5, 0.5); // Set pivot for rotation
-                
-                const shadow = new THREE.Mesh(shadowGeo, uniqueShadowMat);
-                shadow.visible = false;
-                scene.add(shadow);
-                
-                if (i > 0) {
-                    cumulativeActivationTime += (Math.random() * 0.4 + 0.1); 
-                }
-
-                const physicsObject = {
-                    speedVariance: 0.8 + Math.random() * 0.4, 
-                    velocityY: 0.0,
-                    isActive: false, 
-                    activationTime: cumulativeActivationTime, 
-                    baseRadius: baseRadius,
-                    shadow: shadow 
-                };
-                
-                const startX = 70 + Math.random() * 40; 
-                const randomDepth = (Math.pow(Math.random(), 1.5) * -350) + 20;
-                
-                weed.position.set(startX, baseRadius, randomDepth);
-                weed.visible = false;
-                
-                scene.add(weed);
-                tumbleweeds.push(weed);
-                physics.push(physicsObject);
-            }
-
-            window.addEventListener('resize', onWindowResize, false);
-            animate();
+    // wires: each span is a damped pendulum pushed downwind by the gusts, with a flutter on top.
+    // It swings out (and lifts a little) most at mid-span; the two lines answer out of step.
+    for (const w of wires) {
+        const r = w.rig;
+        const push = wind.speed * 0.11 * r.amp * P.sway;                                        // steady blow-out
+        const flutter = (Math.sin(t * 2.1 * r.freq + w.span * 0.9 + r.phase) * 0.55 + Math.sin(t * 3.7 * r.freq + w.span * 1.7) * 0.25)
+                        * wind.speed * 0.045 * r.amp * P.sway;
+        const accel = (push + flutter - w.swing) * 3.2 * r.freq - w.vel * 1.1;                  // spring toward the push, with damping
+        w.vel += accel * dt; w.swing += w.vel * dt;
+        const pa = w.mesh.geometry.attributes.position, o = w.orig, sw = w.swing;
+        for (let j = 0; j < pa.count; j++) {
+            const k = w.sagW[j];
+            pa.setX(j, o[j * 3] - sw * k);                                                     // downwind is −x
+            pa.setY(j, o[j * 3 + 1] + (sw * sw) / (2 * (r.sag + 2)) * k);                        // a pendulum rises as it swings
         }
+        pa.needsUpdate = true;
+    }
 
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
+    updateSand(dt, t);
 
-        function animate() {
-            requestAnimationFrame(animate);
-            const delta = Math.min(clock.getDelta(), 0.1); 
-            const elapsedTime = clock.getElapsedTime(); 
+    // clouds ride the wind (with a long lag: they are big and far off)
+    cloudWind += (wind.speed - cloudWind) * Math.min(1, dt * 0.3);
+    for (const cg of clouds.children) {
+        cg.position.x -= (1.0 + cloudWind * 0.55) * cg.userData.drift * P.cloudDrift * dt;
+        if (cg.position.x < -CLOUD_SPAN) cg.position.x += 2 * CLOUD_SPAN;
+        const edge = 1 - Math.max(0, Math.min(1, (Math.abs(cg.position.x) - (CLOUD_SPAN - 120)) / 120));
+        cg.userData.mat.opacity = 0.3 * edge;
+    }
+}
+let cloudWind = 5;
+function render() { renderer.render(scene, camera); }
 
-            controls.update();
+// ---- framing: one composition for landscape, one for portrait, blended in between
+function resize(w, h) {
+    const pr = (EE.rendering || EE.exporting) ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = EE.mix(P.fovLandscape, P.fovPortrait, EE.portraitness(w / h));
+    camera.updateProjectionMatrix();
+}
+function onParam(k, v) {
+    if (k === 'sun') sunLight.intensity = v;
+    else if (k === 'clouds') clouds.visible = v;
+    else if (k === 'wires') poles.visible = v;
+    else if (k === 'fovLandscape' || k === 'fovPortrait') resize(EE.width, EE.height);
+}
+clouds.visible = P.clouds; poles.visible = P.wires;
 
-            // Run physics update only if we're not paused
-            if (!isPaused) {
+// ---- light interaction (Interactive mode only)
+function nudge(d) { EE.set('wind', Math.max(0.3, Math.min(2, +(P.wind + d).toFixed(2)))); EE.toast('Wind · ' + P.wind.toFixed(2) + '×'); }
+function gust() { gustQueued = true; EE.toast('Gust'); }
+let dragging = null;
+const cvs = renderer.domElement;
+cvs.addEventListener('pointerdown', e => { if (!EE.interactive) return; dragging = EE.pointer(e); cvs.setPointerCapture(e.pointerId); });
+cvs.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const p = EE.pointer(e);
+    orbit.tYaw = Math.max(-1.4, Math.min(1.4, orbit.tYaw - (p.x - dragging.x) * 0.004));
+    orbit.tPitch = Math.max(-0.5, Math.min(0.6, orbit.tPitch - (p.y - dragging.y) * 0.003));
+    dragging = p;
+});
+const endDrag = () => { dragging = null; };
+cvs.addEventListener('pointerup', endDrag); cvs.addEventListener('pointercancel', endDrag);
+cvs.addEventListener('wheel', e => {
+    if (!EE.interactive) return;
+    e.preventDefault();
+    orbit.tZoom = Math.max(0.15, Math.min(4, orbit.tZoom * (1 + e.deltaY * 0.001)));
+}, { passive: false });
 
-                // --- Update Global Wind System ---
-                wind.timer -= delta;
-                if (wind.timer <= 0) {
-                    const rand = Math.random();
-                    if (rand < 0.15) {
-                        wind.target = 0.5 + Math.random() * 1.0; 
-                        wind.timer = 1.0 + Math.random() * 1.5; 
-                        wind.angleTarget = (Math.random() - 0.5) * 0.3;
-                    } else if (rand < 0.35) {
-                        wind.target = 12.0 + Math.random() * 6.0; 
-                        wind.timer = 1.0 + Math.random() * 1.5; 
-                        wind.angleTarget = (Math.random() - 0.5) * 0.8;
-                    } else if (rand < 0.55) {
-                        wind.target = 3.0 + Math.random() * 2.0; 
-                        wind.timer = 2.0 + Math.random() * 2.0;
-                        wind.angleTarget = (Math.random() - 0.5) * 0.2;
-                    } else {
-                        wind.target = 6.0 + Math.random() * 4.0; 
-                        wind.timer = 2.0 + Math.random() * 3.0;
-                        wind.angleTarget = (Math.random() - 0.5) * 0.1;
-                    }
-                }
-
-                const windAccel = wind.target > wind.speed ? 2.0 : 0.8; 
-                wind.speed = THREE.MathUtils.lerp(wind.speed, wind.target, delta * windAccel);
-                wind.angle = THREE.MathUtils.lerp(wind.angle, wind.angleTarget, delta * 1.5);
-                wind.swayPhase += delta * wind.speed * 0.5; 
-                
-                // --- Update Tumbleweeds ---
-                for (let i = 0; i < tumbleweeds.length; i++) {
-                    const weed = tumbleweeds[i];
-                    const p = physics[i]; 
-
-                    if (!p.isActive) {
-                        if (elapsedTime >= p.activationTime) {
-                            p.isActive = true;
-                            weed.visible = true;
-                            p.shadow.visible = true; 
-                        } else {
-                            continue; 
-                        }
-                    }
-
-                    const groundY = getElevation(weed.position.x, weed.position.z);
-
-                    // Vertical Physics
-                    p.velocityY += GRAVITY * delta;
-                    weed.position.y += p.velocityY * delta;
-
-                    if (weed.position.y <= groundY + p.baseRadius) { 
-                        weed.position.y = groundY + p.baseRadius; 
-                        
-                        if (Math.abs(p.velocityY) > 1.0) {
-                            p.velocityY *= BOUNCE_FACTOR;
-                        } else {
-                            p.velocityY = 0; 
-                            if (wind.speed > 6.0 && Math.random() < delta * (wind.speed * 0.15)) {
-                                p.velocityY = wind.speed * 0.6 + Math.random() * 4.0; 
-                            }
-                        }
-                    }
-
-                    // Horizontal Physics with Directional Cross-Currents
-                    const activeAngle = wind.angle + Math.sin(elapsedTime * 2.0 + i) * 0.15;
-                    const speedBoost = p.velocityY > 0.5 ? 1.2 : 1.0; 
-                    const currentSpeed = wind.speed * p.speedVariance * speedBoost;
-                    
-                    weed.position.x -= Math.cos(activeAngle) * currentSpeed * delta; 
-                    weed.position.z += Math.sin(activeAngle) * currentSpeed * delta;
-                    
-                    const rollAngle = (currentSpeed * delta) / p.baseRadius;
-                    weed.rotation.z += Math.cos(activeAngle) * rollAngle; 
-                    weed.rotation.x -= Math.sin(activeAngle) * rollAngle;
-
-                    // Sync the porous shadow texture rotation perfectly to the tumbleweed roll
-                    p.shadow.material.map.rotation += rollAngle;
-
-                    // Offset True Projected Shadow Direction
-                    const heightDiff = weed.position.y - groundY;
-                    const shadowOffsetX = - (50 / 40) * heightDiff;
-                    const shadowOffsetZ = - (6 / 40)  * heightDiff;
-                    
-                    // Increased Y offset to 0.15 to better clear the bedform peaks
-                    p.shadow.position.set(weed.position.x + shadowOffsetX, groundY + 0.15, weed.position.z + shadowOffsetZ);
-                    
-                    const heightRatio = Math.max(0, 1 - ((weed.position.y - (groundY + p.baseRadius)) / 6.0)); 
-                    const shadowScale = p.baseRadius * 2.5 * (0.5 + 0.5 * heightRatio); 
-                    
-                    p.shadow.scale.set(shadowScale * 1.4, shadowScale * 0.8, 1);
-                    p.shadow.material.opacity = 0.6 * heightRatio;
-
-                    // Despawn further to the left to avoid on-screen popping
-                    if (weed.position.x < -80 || weed.position.z > 50 || weed.position.z < -450) { 
-                        weed.position.x = 70 + Math.random() * 40; 
-                        weed.position.z = (Math.pow(Math.random(), 1.5) * -350) + 20; 
-                        weed.position.y = getElevation(weed.position.x, weed.position.z) + p.baseRadius; 
-                        p.velocityY = 0;           
-                        weed.rotation.set(0, 0, 0);
-                    }
-                } 
-                
-                // --- Update Dust Clouds ---
-                for (let i = 0; i < dustClouds.length; i++) {
-                    const dust = dustClouds[i];
-                    
-                    const activeAngle = wind.angle + Math.sin(elapsedTime * 1.5 + i) * 0.1;
-                    const currentDustSpeed = (wind.speed * 2.5) + dust.speedOffset;
-                    
-                    dust.position.x -= Math.cos(activeAngle) * currentDustSpeed * delta;
-                    dust.position.z += Math.sin(activeAngle) * currentDustSpeed * delta;
-                    
-                    const targetOpacity = Math.min(0.55, dust.baseOpacity * (0.5 + (wind.speed / wind.median) * 0.5)); 
-                    dust.material.opacity = THREE.MathUtils.lerp(dust.material.opacity, targetOpacity, delta * 1.5);
-
-                    if (dust.position.x < -400 || dust.position.z > 100 || dust.position.z < -650) {
-                        dust.position.x = 400 + Math.random() * 150; 
-                        dust.position.y = 20 + Math.random() * 15; 
-                        dust.position.z = Math.random() < 0.25 ? 5 - Math.random() * 25 : -40 - Math.random() * 500; 
-                        dust.speedOffset = Math.random() * 8; 
-                        dust.scale.set(150 + Math.random() * 200, 40 + Math.random() * 30, 1); 
-                    }
-                }
-
-                // --- Swaying Wires ---
-                const swayAmount = Math.sin(wind.swayPhase) * (wind.speed * 0.08) + Math.sin(wind.swayPhase * 2.3) * (wind.speed * 0.03);
-                
-                for (let w of wires) {
-                    const posAttr = w.mesh.geometry.attributes.position;
-                    const origPos = w.originalPositions;
-                    
-                    for (let j = 0; j < posAttr.count; j++) {
-                        const z = origPos[j * 3 + 2]; 
-                        const distToPrev = Math.abs(z - w.prevPoleZ);
-                        const distToCurr = Math.abs(z - w.currPoleZ);
-                        const sagFactor = Math.min(distToPrev, distToCurr) / 20.0; 
-                        posAttr.setX(j, origPos[j * 3 + 0] + swayAmount * sagFactor);
-                    }
-                    posAttr.needsUpdate = true;
-                }
-            } // End of Pause Block
-
-            renderer.render(scene, camera);
-        }
-
-        init();
-    </script>
+EE.start();
+</script>
 </body>
 </html>
